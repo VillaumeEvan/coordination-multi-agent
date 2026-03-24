@@ -23,50 +23,40 @@ public class AgentAcheteur extends Agent {
 
     @Override
     protected void traiterMessage(Message msg) {
-        Offre offre = msg.getOffre();
-        double prixRecu = offre.getPrix();
-        String compagnieProposee = offre.getService().getCompagnie();
+        String compagnie = msg.getOffre().getService().getCompagnie();
+        double prixRecu = msg.getOffre().getPrix();
 
-        System.out.println("[" + msg.getEmetteur().getIda() + " -> " + id + "] : pour la compagnie " + compagnieProposee+ " : " + String.format("%.2f", prixRecu));
+        System.out.println(String.format("[%-18s] REÇU        | %s : %.2f€ de %s", id, compagnie, prixRecu, msg.getEmetteur().getIda()));
 
         // --- RAISONNEMENT SUR LES PRÉFÉRENCES ---
-        if (compagnieProposee.equalsIgnoreCase(preferences.getCompagnieEvitee())) {
-            System.out.println("[" + id + " -> " + msg.getEmetteur().getIda() + "] REFUS : " + compagnieProposee + " est dans la liste des compagnies évitées.");
+        if (compagnie.equalsIgnoreCase(preferences.getCompagnieEvitee())) {
+            System.out.println(String.format("[%-18s] REJET       | %s : Compagnie sur liste noire, arrêt immédiat.", id, compagnie));
             return; // Fin de la négociation
         }
 
         // --- RAISONNEMENT SUR LE PRIX ---
-        double prochainPrix;
-        if (derniereOffreEnvoyee == 0) {
-            prochainPrix = strategie.getValeurDepart();
-        } else {
-            prochainPrix = strategie.calculerProchaineOffre(derniereOffreEnvoyee);
-        }
+        double prochainPrix = (derniereOffreEnvoyee == 0) ? strategie.getValeurDepart() : strategie.calculerProchaineOffre(derniereOffreEnvoyee);
 
         if (prixRecu <= contraintes.getBudgetMax() && (derniereOffreEnvoyee == 0 || prixRecu <= derniereOffreEnvoyee)) {
-            System.out.println("[" + id + " -> " + msg.getEmetteur().getIda() + "] ACCEPTE : Le prix final " + String.format("%.2f", prixRecu));
+            System.out.println(String.format("[%-18s] ACCEPTE     | %s : Acheté à %.2f€ à %s !", id, compagnie, prixRecu, msg.getEmetteur().getIda()));
             return;
         }
 
         if (!strategie.peutEncoreSoumettre()) {
-            System.out.println("[" + id + " -> " + msg.getEmetteur().getIda() + "] ECHEC : Trop de tentatives. Négociation rompue.");
+            System.out.println(String.format("[%-18s] RUPTURE     | %s : Budget dépassé ou maximum de tentatives atteint.", id, compagnie));
             return;
         }
 
-        double nouveauPrix;
-        if (derniereOffreEnvoyee == 0) {
-            nouveauPrix = strategie.getValeurDepart();
-        } else {
-            nouveauPrix = strategie.calculerProchaineOffre(derniereOffreEnvoyee);
-        }
-
+        double nouveauPrix = (derniereOffreEnvoyee == 0) ? strategie.getValeurDepart() : strategie.calculerProchaineOffre(derniereOffreEnvoyee);
         if (nouveauPrix > contraintes.getBudgetMax()) {
             nouveauPrix = contraintes.getBudgetMax();
         }
 
         this.derniereOffreEnvoyee = nouveauPrix;
         strategie.incrementerSoumissions();
-        System.out.println("[" + id + " -> " + msg.getEmetteur().getIda() + "] CONTRE-PROPOSITION : " + String.format("%.2f", nouveauPrix) + " (Tentative " + strategie.getNombreSoumissionsActuelles() + "/" + strategie.getMaxSoumissions() + ")");
+
+        System.out.println(String.format("[%-18s] CONTRE-OFFRE| %s : Propose %.2f€ à %s (Tentative %d/%d)",
+                id, compagnie, nouveauPrix, msg.getEmetteur().getIda(), strategie.getNombreSoumissionsActuelles(), strategie.getMaxSoumissions()));
 
         Offre contreOffre = new Offre(nouveauPrix, msg.getOffre().getService(), this.id);
         Message reponse = new Message(this, contreOffre);

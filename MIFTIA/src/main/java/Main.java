@@ -18,11 +18,10 @@ public class Main {
         Service billetAvion1 = new Service("Paris", "New York", "2023-12-25", "Ryanair");
         Service billetAvion2 = new Service("Paris", "New York", "2023-12-25", "Air France");
 
-
         // --- Configuration du Fournisseur ---
         ContraintesFournisseur contraintesF = new ContraintesFournisseur(450.0);
         PreferencesFournisseur prefsF = new PreferencesFournisseur(new Date()); // Mise en vente immédiate souhaitée
-        StrategieFournisseur strategieF = new StrategieFournisseur(800.0, 6, 0.05);
+        StrategieFournisseur strategieF = new StrategieFournisseur(700.0, 6, 0.05);
         AgentFournisseur kayakAgent = new AgentFournisseur("Fournisseur_KAYAK", contraintesF, prefsF, strategieF);
 
         // --- Configuration de l'Acheteur ---
