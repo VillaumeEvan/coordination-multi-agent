@@ -4,6 +4,9 @@ import communication.Message;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
+/**
+ * Classe parent des agents
+ */
 public abstract class Agent extends Thread {
 
     protected String id;
