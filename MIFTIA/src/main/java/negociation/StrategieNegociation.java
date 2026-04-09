@@ -1,17 +1,17 @@
 package negociation;
 
 public abstract class StrategieNegociation {
-    protected double valeurDepart;
+    protected double ratioDepart;
     protected int maxSoumissions;
     protected int nombreSoumissionsActuelles;
 
-    public StrategieNegociation(double valeurDepart, int maxSoumissions) {
-        this.valeurDepart = valeurDepart;
+    public StrategieNegociation(double ratioDepart, int maxSoumissions) {
+        this.ratioDepart = ratioDepart;
         this.maxSoumissions = maxSoumissions;
         this.nombreSoumissionsActuelles = 0;
     }
 
-    public double getValeurDepart() { return valeurDepart; }
+    public double getRatioDepart() { return ratioDepart; }
     public int getMaxSoumissions() { return maxSoumissions; }
     public int getNombreSoumissionsActuelles() { return nombreSoumissionsActuelles; }
 

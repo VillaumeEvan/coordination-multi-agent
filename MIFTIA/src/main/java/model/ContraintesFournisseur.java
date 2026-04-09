@@ -1,13 +1,7 @@
 package model;
 
 public class ContraintesFournisseur {
-    private double tarifMinimal;
-
-    public ContraintesFournisseur(double tarifMinimal) {
-        this.tarifMinimal = tarifMinimal;
-    }
-
-    public double getTarifMinimal() { return tarifMinimal; }
-
-    public void setTarifMinimal(double tarifMinimal) { this.tarifMinimal = tarifMinimal; }
+    private double ratioMinimum; // ex: 0.8 (ne vend pas en dessous de 80% du prix du billet)
+    public ContraintesFournisseur(double ratioMinimum) { this.ratioMinimum = ratioMinimum; }
+    public double getRatioMinimum() { return ratioMinimum; }
 }

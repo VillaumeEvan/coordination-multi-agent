@@ -6,7 +6,6 @@ import model.ContraintesAcheteur;
 import model.PreferencesAcheteur;
 import negociation.StrategieAcheteur;
 
-
 public class AgentAcheteur extends Agent {
 
     private ContraintesAcheteur contraintes;
@@ -25,6 +24,12 @@ public class AgentAcheteur extends Agent {
     protected void traiterMessage(Message msg) {
         String compagnie = msg.getOffre().getService().getCompagnie();
         double prixRecu = msg.getOffre().getPrix();
+        double prixBillet = msg.getOffre().getService().getPrix();
+
+        double budgetMaxDynamique = prixBillet * contraintes.getRatioBudgetMax();
+
+        // Le calcul de prochainPrix se fait proprement ici
+        double prochainPrix = (derniereOffreEnvoyee == 0) ? (prixBillet * strategie.getRatioDepart()) : strategie.calculerProchaineOffre(derniereOffreEnvoyee);
 
         System.out.println(String.format("[%-18s] REÇU        | %s : %.2f€ de %s", id, compagnie, prixRecu, msg.getEmetteur().getIda()));
 
@@ -35,9 +40,9 @@ public class AgentAcheteur extends Agent {
         }
 
         // --- RAISONNEMENT SUR LE PRIX ---
-        double prochainPrix = (derniereOffreEnvoyee == 0) ? strategie.getValeurDepart() : strategie.calculerProchaineOffre(derniereOffreEnvoyee);
+        // (L'ancienne ligne redondante a été supprimée d'ici)
 
-        if (prixRecu <= contraintes.getBudgetMax() && (derniereOffreEnvoyee == 0 || prixRecu <= derniereOffreEnvoyee)) {
+        if (prixRecu <= budgetMaxDynamique && (derniereOffreEnvoyee == 0 || prixRecu <= derniereOffreEnvoyee)) {
             System.out.println(String.format("[%-18s] ACCEPTE     | %s : Acheté à %.2f€ à %s !", id, compagnie, prixRecu, msg.getEmetteur().getIda()));
             return;
         }
@@ -47,18 +52,18 @@ public class AgentAcheteur extends Agent {
             return;
         }
 
-        double nouveauPrix = (derniereOffreEnvoyee == 0) ? strategie.getValeurDepart() : strategie.calculerProchaineOffre(derniereOffreEnvoyee);
-        if (nouveauPrix > contraintes.getBudgetMax()) {
-            nouveauPrix = contraintes.getBudgetMax();
+        if (prochainPrix > budgetMaxDynamique) {
+            prochainPrix = budgetMaxDynamique; // Plafonne au budget max calculé
         }
 
-        this.derniereOffreEnvoyee = nouveauPrix;
+        this.derniereOffreEnvoyee = prochainPrix;
         strategie.incrementerSoumissions();
 
+        // Remplacement de 'nouveauPrix' par 'prochainPrix' dans le log et dans l'Offre
         System.out.println(String.format("[%-18s] CONTRE-OFFRE| %s : Propose %.2f€ à %s (Tentative %d/%d)",
-                id, compagnie, nouveauPrix, msg.getEmetteur().getIda(), strategie.getNombreSoumissionsActuelles(), strategie.getMaxSoumissions()));
+                id, compagnie, prochainPrix, msg.getEmetteur().getIda(), strategie.getNombreSoumissionsActuelles(), strategie.getMaxSoumissions()));
 
-        Offre contreOffre = new Offre(nouveauPrix, msg.getOffre().getService(), this.id);
+        Offre contreOffre = new Offre(prochainPrix, msg.getOffre().getService(), this.id);
         Message reponse = new Message(this, contreOffre);
         msg.getEmetteur().recevoirMessage(reponse);
     }
