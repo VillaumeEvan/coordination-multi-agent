@@ -36,5 +36,10 @@ public abstract class Agent extends Thread {
         }
     }
 
+    @Override
+    public String toString() {
+        return this.id;
+    }
+
     protected abstract void traiterMessage(Message msg);
 }

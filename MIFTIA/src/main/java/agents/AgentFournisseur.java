@@ -6,25 +6,43 @@ import model.ContraintesFournisseur;
 import model.Service;
 import negociation.StrategieFournisseur;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class AgentFournisseur extends Agent {
 
     private ContraintesFournisseur contraintes;
     private StrategieFournisseur strategie;
     private double dernierPrixPropose;
 
+    // Liste pour mémoriser les clients réguliers/fidèles
+    private List<String> clientsReguliers;
+
     public AgentFournisseur(String id, ContraintesFournisseur contraintes, StrategieFournisseur strategie) {
         super(id);
         this.contraintes = contraintes;
         this.strategie = strategie;
-        this.dernierPrixPropose = 000.0;
+        this.dernierPrixPropose = 0.0;
+        this.clientsReguliers = new ArrayList<>();
+    }
+
+    // Permet d'ajouter un client à la liste de fidélité
+    public void ajouterClientRegulier(String idAcheteur) {
+        this.clientsReguliers.add(idAcheteur);
     }
 
     public void envoyerOffreInitiale(AgentAcheteur acheteur, Service service) {
-        this.dernierPrixPropose = service.getPrix() * strategie.getRatioDepart();
+        boolean estRegulier = clientsReguliers.contains(acheteur.getIda());
+
+        // EFFORT 1 : L'offre de départ est 5% moins chère pour un client régulier
+        double bonusFideliteDepart = estRegulier ? 0.05 : 0.0;
+        this.dernierPrixPropose = service.getPrix() * (strategie.getRatioDepart() - bonusFideliteDepart);
+
         strategie.incrementerSoumissions();
 
-        System.out.println(String.format("[%-18s] PUBLIE      | %s : %s -> %s le %s (Prix : %.2f€)",
-                id, service.getCompagnie(), service.getDepart(), service.getArrivee(), service.getDate(), dernierPrixPropose));
+        String tagFidelite = estRegulier ? " [CLIENT FIDÈLE]" : "";
+        System.out.println(String.format("[%-18s] PUBLIE      | %s : %s -> %s le %s (Prix : %.2f€)%s",
+                id, service.getCompagnie(), service.getDepart(), service.getArrivee(), service.getDate(), dernierPrixPropose, tagFidelite));
 
         Offre premiereOffre = new Offre(this.dernierPrixPropose, service, this.id);
         Message messageInitial = new Message(this, premiereOffre);
@@ -36,17 +54,29 @@ public class AgentFournisseur extends Agent {
         String compagnie = msg.getOffre().getService().getCompagnie();
         double prixRecu = msg.getOffre().getPrix();
         double prixBillet = msg.getOffre().getService().getPrix();
-        double prixPlancher = prixBillet * contraintes.getRatioMinimum();
+
+        boolean estRegulier = clientsReguliers.contains(msg.getEmetteur().getIda());
+
+        // EFFORT 2 : Le prix plancher (prix minimum acceptable) baisse de 10% pour un habitué
+        double bonusPlancher = estRegulier ? 0.10 : 0.0;
+        double prixPlancher = prixBillet * (contraintes.getRatioMinimum() - bonusPlancher);
 
         System.out.println(String.format("[%-18s] REÇU        | %s : %.2f€ de %s", id, compagnie, prixRecu, msg.getEmetteur().getIda()));
 
+        // Calcul du prochain prix classique
         double prochainPrix = strategie.calculerProchaineOffre(dernierPrixPropose);
+
+        // EFFORT 3 : Le vendeur fait une concession supplémentaire de 3% à chaque étape
+        if (estRegulier) {
+            prochainPrix = prochainPrix * 0.97;
+        }
+
         if (prochainPrix < prixPlancher) {
             prochainPrix = prixPlancher; // Ne descend pas sous le plancher dynamique
         }
 
         if (prixRecu >= prochainPrix) {
-            System.out.println(String.format("[%-18s] ACCEPTE     | %s : Vendu à %.2f€ à %s !", id, compagnie, prixRecu, msg.getEmetteur().getIda()));
+            System.out.println(String.format("[%-18s] ACCEPTE     | %s : Vendu à %.2f€ à %s ! (Effort fidélité payant)", id, compagnie, prixRecu, msg.getEmetteur().getIda()));
             return;
         }
 
@@ -58,8 +88,9 @@ public class AgentFournisseur extends Agent {
         this.dernierPrixPropose = prochainPrix;
         strategie.incrementerSoumissions();
 
-        System.out.println(String.format("[%-18s] CONTRE-OFFRE| %s : Propose %.2f€ à %s (Tentative %d/%d)",
-                id, compagnie, prochainPrix, msg.getEmetteur().getIda(), strategie.getNombreSoumissionsActuelles(), strategie.getMaxSoumissions()));
+        String tagFidelite = estRegulier ? " (Bonus Fidélité)" : "";
+        System.out.println(String.format("[%-18s] CONTRE-OFFRE| %s : Propose %.2f€ à %s (Tentative %d/%d)%s",
+                id, compagnie, prochainPrix, msg.getEmetteur().getIda(), strategie.getNombreSoumissionsActuelles(), strategie.getMaxSoumissions(), tagFidelite));
 
         Offre contreOffre = new Offre(prochainPrix, msg.getOffre().getService(), this.id);
         Message reponse = new Message(this, contreOffre);
