@@ -1,4 +1,5 @@
 import agents.AgentAcheteur;
+import agents.AgentCoalition; // La classe représentant la coalition en tant qu'agent
 import agents.AgentFournisseur;
 import algorithmes.AlgorithmeCouplage;
 import algorithmes.AlgorithmeIDP;
@@ -40,8 +41,30 @@ public class Main {
         AgentAcheteur charlie = new AgentAcheteur("Acheteur_Charlie", new ContraintesAcheteur(1.0, 5), prefsC, new StrategieAcheteur(0.5, 5, 0.10));
         tousLesAcheteurs.add(charlie);
 
-        System.out.println("=== TEST PARTIE 1 ===");
-        System.out.println("\n=== DÉBUT DE LA NÉGOCIATION ===");
+
+        System.out.println("=== ÉTAPE 1 : FORMATION DES COALITIONS (PARTIE 2.A) ===");
+        // On génère la structure de coalitions avant de lancer la simulation de marché
+        List<Coalition> coalitionsCompetitives = AlgorithmeCouplage.formerCouplagesCompetitifs(tousLesAcheteurs);
+
+
+        System.out.println("\n=== ÉTAPE 2 : CRÉATION ET LANCEMENT DES AGENTS COALITIONS ===");
+        List<AgentCoalition> tousLesAgentsCoalitions = new ArrayList<>();
+        int indexCoalition = 1;
+
+        for (Coalition c : coalitionsCompetitives) {
+            System.out.println("Transformation de la coalition " + c + " (Valeur: " + c.calculerValeur() + ") en Agent.");
+
+            // On crée l'agent complet représentant le groupe
+            AgentCoalition agentCo = new AgentCoalition("AgentCoalition_" + indexCoalition, c);
+            tousLesAgentsCoalitions.add(agentCo);
+
+            // On démarre uniquement le thread de la coalition (les individus ne tournent plus en tâche de fond)
+            agentCo.start();
+            indexCoalition++;
+        }
+
+
+        System.out.println("\n=== ÉTAPE 3 : SIMULATION DE LA NÉGOCIATION DE GROUPE ===");
 
         Service billetAvion1 = new Service("Paris", "New York", "2023-12-25", "Ryanair", 850.0);
         Service billetAvion2 = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
@@ -50,18 +73,15 @@ public class Main {
         StrategieFournisseur strategieF = new StrategieFournisseur(1.5, 6, 0.05);
         AgentFournisseur kayakAgent = new AgentFournisseur("Fournisseur_KAYAK", contraintesF, strategieF);
 
-        // Alice est enregistrée comme cliente régulière, elle aura de meilleurs tarifs
-        kayakAgent.ajouterClientRegulier("Acheteur_Alice");
-
-        // Démarrage des threads
+        // Démarrage du thread du vendeur
         kayakAgent.start();
-        alice.start();
-        bob.start();
-        charlie.start();
 
-        // Le fournisseur lance les négociations
-        kayakAgent.envoyerOffreInitiale(alice, billetAvion2);
-        kayakAgent.envoyerOffreInitiale(bob, billetAvion1);
+        // Le fournisseur envoie désormais ses offres initiales aux coalitions
+        // Grâce au polymorphisme (AgentCoalition héritant d'AgentAcheteur), envoyerOffreInitiale reste compatible
+        for (AgentCoalition agentCo : tousLesAgentsCoalitions) {
+            // Exemple : On propose le vol Air France aux groupes formés
+            kayakAgent.envoyerOffreInitiale(agentCo, billetAvion2);
+        }
 
         try {
             Thread.sleep(2000);
@@ -71,13 +91,9 @@ public class Main {
 
         System.out.println("--- FIN DE LA SIMULATION ---");
 
-        System.out.println("\n=== TEST PARTIE 2.A : COUPLAGE COMPÉTITIF ===");
-        List<Coalition> coalitionsCompetitives = AlgorithmeCouplage.formerCouplagesCompetitifs(tousLesAcheteurs);
-        for (Coalition c : coalitionsCompetitives) {
-            System.out.println("Coalition formée : " + c + " (Valeur : " + c.calculerValeur() + ")");
-        }
 
-        System.out.println("\n=== TEST PARTIE 2.B : ALGORITHME IDP ===");
+        System.out.println("\n=== ÉTAPE COMPLÉMENTAIRE : ANALYSE DES REGROUPEMENTS GLOBAUX (IDP) ===");
+        // L'algorithme IDP peut toujours être lancé ici pour comparer la structure globale idéale
         AlgorithmeIDP.executerIDP(tousLesAcheteurs);
 
         System.exit(0);
