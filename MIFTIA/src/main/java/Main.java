@@ -16,7 +16,6 @@ import java.util.List;
 public class Main {
     public static void main(String[] args) {
 
-        // --- 1. CRÉATION DES AGENTS ACHETEURS ---
         List<AgentAcheteur> tousLesAcheteurs = new ArrayList<>();
 
         // Acheteur 1 : Alice (Aime Air France)
@@ -41,19 +40,7 @@ public class Main {
         AgentAcheteur charlie = new AgentAcheteur("Acheteur_Charlie", new ContraintesAcheteur(1.0, 5), prefsC, new StrategieAcheteur(0.5, 5, 0.10));
         tousLesAcheteurs.add(charlie);
 
-
-        // --- 2. TESTS DES ALGORITHMES DE COALITION (Partie 2 du TP) ---
-        System.out.println("=== TEST PARTIE 2.A : COUPLAGE COMPÉTITIF ===");
-        List<Coalition> coalitionsCompetitives = AlgorithmeCouplage.formerCouplagesCompetitifs(tousLesAcheteurs);
-        for (Coalition c : coalitionsCompetitives) {
-            System.out.println("Coalition formée : " + c + " (Valeur : " + c.calculerValeur() + ")");
-        }
-
-        System.out.println("\n=== TEST PARTIE 2.B : ALGORITHME IDP ===");
-        AlgorithmeIDP.executerIDP(tousLesAcheteurs);
-
-
-        // --- 3. DÉMARRAGE DE LA NÉGOCIATION (Partie 1 du TP) ---
+        System.out.println("=== TEST PARTIE 1 ===");
         System.out.println("\n=== DÉBUT DE LA NÉGOCIATION ===");
 
         Service billetAvion1 = new Service("Paris", "New York", "2023-12-25", "Ryanair", 850.0);
@@ -63,7 +50,6 @@ public class Main {
         StrategieFournisseur strategieF = new StrategieFournisseur(1.5, 6, 0.05);
         AgentFournisseur kayakAgent = new AgentFournisseur("Fournisseur_KAYAK", contraintesF, strategieF);
 
-        // --- GESTION DE LA FIDÉLITÉ ---
         // Alice est enregistrée comme cliente régulière, elle aura de meilleurs tarifs
         kayakAgent.ajouterClientRegulier("Acheteur_Alice");
 
@@ -74,8 +60,8 @@ public class Main {
         charlie.start();
 
         // Le fournisseur lance les négociations
-        kayakAgent.envoyerOffreInitiale(alice, billetAvion2); // Alice avec Air France (Client Fidèle)
-        kayakAgent.envoyerOffreInitiale(bob, billetAvion1);   // Bob avec Ryanair (Client Normal)
+        kayakAgent.envoyerOffreInitiale(alice, billetAvion2);
+        kayakAgent.envoyerOffreInitiale(bob, billetAvion1);
 
         try {
             Thread.sleep(2000);
@@ -84,6 +70,16 @@ public class Main {
         }
 
         System.out.println("--- FIN DE LA SIMULATION ---");
+
+        System.out.println("\n=== TEST PARTIE 2.A : COUPLAGE COMPÉTITIF ===");
+        List<Coalition> coalitionsCompetitives = AlgorithmeCouplage.formerCouplagesCompetitifs(tousLesAcheteurs);
+        for (Coalition c : coalitionsCompetitives) {
+            System.out.println("Coalition formée : " + c + " (Valeur : " + c.calculerValeur() + ")");
+        }
+
+        System.out.println("\n=== TEST PARTIE 2.B : ALGORITHME IDP ===");
+        AlgorithmeIDP.executerIDP(tousLesAcheteurs);
+
         System.exit(0);
     }
 }
