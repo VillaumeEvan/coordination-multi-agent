@@ -1,6 +1,7 @@
 package agents;
 
 import communication.Message;
+import model.Coalition;
 import model.Offre;
 import model.ContraintesFournisseur;
 import model.Service;
@@ -32,9 +33,17 @@ public class AgentFournisseur extends Agent {
     }
 
     public void envoyerOffreInitiale(AgentAcheteur acheteur, Service service) {
+        double reductionGroupe = 0.0;
+
+        if(acheteur instanceof AgentCoalition){
+            int taille = ((AgentCoalition) acheteur).getCoalition().getMembres().size();
+            reductionGroupe = 0.05 * taille;
+            System.out.println("  -> [INFO] Achat groupé détecté (" + taille + " personnes) !");
+        }
+        this.dernierPrixPropose = service.getPrix() * (strategie.getRatioDepart() - reductionGroupe);
+
         boolean estRegulier = clientsReguliers.contains(acheteur.getIda());
 
-        // EFFORT 1 : L'offre de départ est 5% moins chère pour un client régulier
         double bonusFideliteDepart = estRegulier ? 0.05 : 0.0;
         this.dernierPrixPropose = service.getPrix() * (strategie.getRatioDepart() - bonusFideliteDepart);
 
@@ -57,7 +66,6 @@ public class AgentFournisseur extends Agent {
 
         boolean estRegulier = clientsReguliers.contains(msg.getEmetteur().getIda());
 
-        // EFFORT 2 : Le prix plancher (prix minimum acceptable) baisse de 10% pour un habitué
         double bonusPlancher = estRegulier ? 0.10 : 0.0;
         double prixPlancher = prixBillet * (contraintes.getRatioMinimum() - bonusPlancher);
 
@@ -66,7 +74,6 @@ public class AgentFournisseur extends Agent {
         // Calcul du prochain prix classique
         double prochainPrix = strategie.calculerProchaineOffre(dernierPrixPropose);
 
-        // EFFORT 3 : Le vendeur fait une concession supplémentaire de 3% à chaque étape
         if (estRegulier) {
             prochainPrix = prochainPrix * 0.97;
         }
