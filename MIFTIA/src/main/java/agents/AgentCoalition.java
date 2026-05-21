@@ -88,7 +88,7 @@ public class AgentCoalition extends AgentAcheteur {
 
         if (accepte) {
             System.out.println(String.format(
-                    "[%-18s] ACCEPTE     | %s : Prix négocié %.2f€ -> Réduction %d%% -> Prix final %.2f€",
+                    "[%-18s] ACCORD      | %s : Prix négocié %.2f€ — Réduction coalition %d%% — Prix final par membre : %.2f€",
                     id,
                     msg.getOffre().getService().getCompagnie(),
                     prixRecu,
@@ -96,8 +96,8 @@ public class AgentCoalition extends AgentAcheteur {
                     prixReduit
             ));
 
-            Offre offreFinale = new Offre(prixReduit, msg.getOffre().getService(), this.id);
-            Message reponse = new Message(this, offreFinale);
+            Offre offreFinale = new Offre(prixRecu, msg.getOffre().getService(), this.id);
+            Message reponse = new Message(this, offreFinale, communication.Message.Type.ACCORD_FINAL);
             msg.getEmetteur().recevoirMessage(reponse);
             return;
         }

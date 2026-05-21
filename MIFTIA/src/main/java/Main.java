@@ -35,7 +35,7 @@ public class Main {
         PreferencesAcheteur prefsCharlie = new PreferencesAcheteur();
         prefsCharlie.setCompagniePreferee("Lufthansa");
         prefsCharlie.setCompagnieEvitee("Ryanair");
-        acheteurs.add(new AgentAcheteur("Charlie", new ContraintesAcheteur(1.5, 5), prefsCharlie, new StrategieAcheteur(0.8, 5, 0.4)));
+        acheteurs.add(new AgentAcheteur("Charlie", new ContraintesAcheteur(1.5, 5), prefsCharlie, new StrategieAcheteur(0.8, 5, 0.25)));
 
         return acheteurs;
     }

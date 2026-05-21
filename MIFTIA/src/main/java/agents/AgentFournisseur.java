@@ -62,6 +62,15 @@ public class AgentFournisseur extends Agent {
     protected void traiterMessage(Message msg) {
         String compagnie = msg.getOffre().getService().getCompagnie();
         double prixRecu = msg.getOffre().getPrix();
+
+        // Si la coalition signale un accord définitif, on confirme la vente et on s'arrête
+        if (msg.getType() == Message.Type.ACCORD_FINAL) {
+            System.out.println(String.format(
+                    "[%-18s] VENDU       | %s : Accord conclu à %.2f€ avec %s. La coalition applique sa réduction interne.",
+                    id, compagnie, prixRecu, msg.getEmetteur().getIda()));
+            return;
+        }
+
         double prixBillet = msg.getOffre().getService().getPrix();
 
         boolean estRegulier = clientsReguliers.contains(msg.getEmetteur().getIda());
@@ -79,7 +88,7 @@ public class AgentFournisseur extends Agent {
         }
 
         if (prochainPrix < prixPlancher) {
-            prochainPrix = prixPlancher; // Ne descend pas sous le plancher dynamique
+            prochainPrix = prixPlancher;
         }
 
         if (prixRecu >= prochainPrix) {

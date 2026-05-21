@@ -5,7 +5,7 @@ import model.Offre;
 
 public class Message {
 
-    public enum Type { OFFRE, INFO}
+    public enum Type { OFFRE, INFO, ACCORD_FINAL }
 
     private Agent emetteur;
     private Offre offre;
@@ -15,6 +15,12 @@ public class Message {
         this.emetteur = emetteur;
         this.offre = offre;
         this.type = Type.OFFRE;
+    }
+
+    public Message(Agent emetteur, Offre offre, Type type) {
+        this.emetteur = emetteur;
+        this.offre = offre;
+        this.type = type;
     }
 
     public Agent getEmetteur() { return emetteur; }
