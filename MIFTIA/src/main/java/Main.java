@@ -48,48 +48,45 @@ public class Main {
     }
 
     private static void question1() throws InterruptedException {
-        System.out.println("\n //  QUESTION 1 — Modélisation et négociation individuelle  //");
+        System.out.println("\n=====  QUESTION 1 — Modélisation et négociation individuelle  =====");
 
         Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
         List<AgentAcheteur> acheteurs = creerAcheteurs();
 
-        // 1. On démarre uniquement les acheteurs
         for (AgentAcheteur a : acheteurs) a.start();
 
-        // 2. On lance les négociations une par une
         for (AgentAcheteur a : acheteurs) {
             System.out.println("\n--- Négociation avec " + a.getIda() + " ---");
 
-            // CRÉATION D'UN NOUVEAU FOURNISSEUR POUR CHAQUE ACHETEUR
             AgentFournisseur fournisseur = creerFournisseur();
             fournisseur.start();
 
             fournisseur.envoyerOffreInitiale(a, billet);
-            Thread.sleep(600); // Laisse le temps à la négociation de se terminer
+            Thread.sleep(600);
 
-            fournisseur.interrupt(); // On coupe ce fournisseur spécifique
+            fournisseur.interrupt();
         }
 
         Thread.sleep(1000);
         for (AgentAcheteur a : acheteurs) a.interrupt();
 
-        System.out.println("\n  [FIN Q1] Négociations individuelles terminées.");
+        System.out.println("\n=====  [FIN Q1] Négociations individuelles terminées.  =====");
     }
 
     private static void question2a() throws InterruptedException {
-        System.out.println("\n//  QUESTION 2A — Coalitions compétitives (Algorithme Couplage)  //");
+        System.out.println("\n=====  QUESTION 2A — Coalitions compétitives (Algorithme Couplage)  =====");
 
         List<AgentAcheteur> acheteurs = creerAcheteurs();
 
-        System.out.println("  >> Formation des coalitions :");
+        System.out.println(">> Formation des coalitions :");
         List<Coalition> coalitions = AlgorithmeCouplage.formerGroupesCompatibles(acheteurs);
 
-        System.out.println("\n  >> Résumé des coalitions formées :");
+        System.out.println("\n>> Résumé des coalitions formées :");
         for (Coalition c : coalitions) {
-            System.out.println("     Coalition " + c + " — valeur : " + c.calculerValeur());
+            System.out.println("Coalition " + c + " — valeur : " + c.calculerValeur());
         }
 
-        System.out.println("\n  >> Lancement des négociations de groupe :");
+        System.out.println("\n>> Lancement des négociations de groupe :");
         Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
 
         List<AgentCoalition> agentsCoalitions = new ArrayList<>();
@@ -97,15 +94,13 @@ public class Main {
         for (Coalition c : coalitions) {
             AgentCoalition ac = new AgentCoalition("Coalition_" + idx++, c);
             agentsCoalitions.add(ac);
-            ac.start(); // On démarre l'agent coalition
+            ac.start();
         }
 
         // Boucle de négociation
         for (AgentCoalition ac : agentsCoalitions) {
-            System.out.println("\n--- Négociation avec " + ac.getIda() +
-                    " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+            System.out.println("\n--- Négociation avec " + ac.getIda() + " (" + ac.getCoalition().getMembres().size() + " membres) ---");
 
-            // CRÉATION D'UN NOUVEAU FOURNISSEUR POUR CHAQUE GROUPE
             AgentFournisseur fournisseur = creerFournisseur();
             fournisseur.start();
 
@@ -118,17 +113,17 @@ public class Main {
         Thread.sleep(1000);
         for (AgentCoalition ac : agentsCoalitions) ac.interrupt();
 
-        System.out.println("\n  [FIN Q2A] Négociations de groupe (couplage) terminées.");
+        System.out.println("\n=====  [FIN Q2A] Négociations de groupe (couplage) terminées. =====");
     }
 
-    private static void question2b() throws InterruptedException {
-        System.out.println("\n//  QUESTION 2B — Coalitions coopératives optimales (IDP seul)  //");
+    private static void question2bIDP() throws InterruptedException {
+        System.out.println("\n=====  QUESTION 2B IDP — Coalitions coopératives optimales  =====");
 
         List<AgentAcheteur> acheteurs = creerAcheteurs();
 
         List<Coalition> meilleuresCoalitions = AlgorithmeIDP.executerIDP(acheteurs);
 
-        System.out.println("\n=== COALITIONS OPTIMALES TROUVÉES PAR IDP ===");
+        System.out.println("\n----- COALITIONS OPTIMALES TROUVÉES PAR IDP -----");
         for (Coalition c : meilleuresCoalitions) {
             System.out.println("  * " + c + " (valeur : " + c.calculerValeur() + ")");
         }
@@ -141,7 +136,7 @@ public class Main {
             ac.start();
         }
 
-        System.out.println("\n=== NÉGOCIATION FINALE AVEC LES COALITIONS OPTIMALES (IDP) ===");
+        System.out.println("\n----- NÉGOCIATION FINALE AVEC LES COALITIONS OPTIMALES (IDP) -----");
 
         AgentFournisseur fournisseur = creerFournisseur();
         fournisseur.start();
@@ -149,8 +144,7 @@ public class Main {
         Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
 
         for (AgentCoalition ac : agentsCoalitions) {
-            System.out.println("\n--- Négociation avec " + ac.getIda() +
-                    " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+            System.out.println("\n--- Négociation avec " + ac.getIda() + " (" + ac.getCoalition().getMembres().size() + " membres) ---");
             fournisseur.envoyerOffreInitiale(ac, billet);
             Thread.sleep(600);
         }
@@ -160,18 +154,17 @@ public class Main {
         fournisseur.interrupt();
         for (AgentCoalition ac : agentsCoalitions) ac.interrupt();
 
-        System.out.println("\n  [FIN Q2B] Négociation finale IDP terminée.");
+        System.out.println("\n=====  [FIN Q2B IDP] Négociation finale IDP terminée.  =====");
     }
 
-    private static void question2c() throws InterruptedException {
-        System.out.println("\n//  QUESTION 2C — Coalitions coopératives (IP seul)  //");
+    private static void question2bIP() throws InterruptedException {
+        System.out.println("\n=====  QUESTION 2B IP — Coalitions coopératives  =====");
 
         List<AgentAcheteur> acheteurs = creerAcheteurs();
 
-        // Appel de l'algorithme par partition d'entiers brut
         List<Coalition> meilleuresCoalitions = AlgorithmeIP.executerIP(acheteurs);
 
-        System.out.println("\n=== COALITIONS OPTIMALES TROUVÉES PAR IP ===");
+        System.out.println("\n----- COALITIONS OPTIMALES TROUVÉES PAR IP -----");
         for (Coalition c : meilleuresCoalitions) {
             System.out.println("  * " + c + " (valeur : " + c.calculerValeur() + ")");
         }
@@ -184,7 +177,7 @@ public class Main {
             ac.start();
         }
 
-        System.out.println("\n=== NÉGOCIATION FINALE AVEC LES COALITIONS OPTIMALES (IP) ===");
+        System.out.println("\n----- NÉGOCIATION FINALE AVEC LES COALITIONS OPTIMALES (IP) -----");
 
         AgentFournisseur fournisseur = creerFournisseur();
         fournisseur.start();
@@ -192,8 +185,7 @@ public class Main {
         Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
 
         for (AgentCoalition ac : agentsCoalitions) {
-            System.out.println("\n--- Négociation avec " + ac.getIda() +
-                    " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+            System.out.println("\n--- Négociation avec " + ac.getIda() + " (" + ac.getCoalition().getMembres().size() + " membres) ---");
             fournisseur.envoyerOffreInitiale(ac, billet);
             Thread.sleep(600);
         }
@@ -203,18 +195,17 @@ public class Main {
         fournisseur.interrupt();
         for (AgentCoalition ac : agentsCoalitions) ac.interrupt();
 
-        System.out.println("\n  [FIN Q2C] Négociation finale IP terminée.");
+        System.out.println("\n=====  [FIN Q2B IP] Négociation finale IP terminée.  =====");
     }
 
-    private static void question2d() throws InterruptedException {
-        System.out.println("\n//  QUESTION 2D — Combiné Hybride le plus performant (IP + DP avec Élagage)  //");
+    private static void question2bHybride() throws InterruptedException {
+        System.out.println("\n=====  QUESTION 2B Hybride — Combiné Hybride le plus performant  =====");
 
         List<AgentAcheteur> acheteurs = creerAcheteurs();
 
-        // Execution du modèle hybride optimisé
         List<Coalition> meilleuresCoalitions = AlgorithmeHybride.executerHybride(acheteurs);
 
-        System.out.println("\n=== COALITIONS OPTIMALES TROUVÉES PAR L'ALGORITHME HYBRIDE ===");
+        System.out.println("\n----- COALITIONS OPTIMALES TROUVÉES PAR L'ALGORITHME HYBRIDE -----");
         for (Coalition c : meilleuresCoalitions) {
             System.out.println("  * " + c + " (valeur : " + c.calculerValeur() + ")");
         }
@@ -227,7 +218,7 @@ public class Main {
             ac.start();
         }
 
-        System.out.println("\n=== NÉGOCIATION FINALE AVEC LES COALITIONS HYBRIDES ===");
+        System.out.println("\n----- NÉGOCIATION FINALE AVEC LES COALITIONS HYBRIDES -----");
 
         AgentFournisseur fournisseur = creerFournisseur();
         fournisseur.start();
@@ -235,8 +226,7 @@ public class Main {
         Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
 
         for (AgentCoalition ac : agentsCoalitions) {
-            System.out.println("\n--- Négociation avec " + ac.getIda() +
-                    " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+            System.out.println("\n--- Négociation avec " + ac.getIda() + " (" + ac.getCoalition().getMembres().size() + " membres) ---");
             fournisseur.envoyerOffreInitiale(ac, billet);
             Thread.sleep(600);
         }
@@ -246,18 +236,26 @@ public class Main {
         fournisseur.interrupt();
         for (AgentCoalition ac : agentsCoalitions) ac.interrupt();
 
-        System.out.println("\n  [FIN Q2D] Négociation finale Hybride terminée.");
+        System.out.println("\n=====  [FIN Q2B Hybride] Négociation finale Hybride terminée.  =====");
+    }
+
+    public static void separateur() {
+        System.out.println("\n==============================================================================");
     }
 
     public static void main(String[] args) {
         try {
             question1();
+            separateur();
             question2a();
-            question2b();
-            question2c();
-            question2d();
+            separateur();
+            question2bIDP();
+            separateur();
+            question2bIP();
+            separateur();
+            question2bHybride();
 
-            System.out.println("\n//  FIN DE LA SIMULATION  //");
+            System.out.println("\n=====  FIN DE LA SIMULATION  =====");
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
