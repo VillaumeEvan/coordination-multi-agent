@@ -12,7 +12,6 @@ public class StrategieAcheteur extends StrategieNegociation {
 
     @Override
     public double calculerProchaineOffre(double offrePrecedente) {
-        // L'acheteur augmente son offre pour tenter de convaincre le fournisseur
         return offrePrecedente * (1 + tauxCroissanceMax);
     }
 }

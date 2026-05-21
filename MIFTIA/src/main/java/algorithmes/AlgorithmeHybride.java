@@ -19,7 +19,6 @@ public class AlgorithmeHybride {
         double[] v = new double[nbSousEnsembles];
         double[] maxValeurPourTaille = new double[n + 1];
 
-        // Mémorisation des valeurs brutes de chaque sous-ensemble en O(2^n)
         for (int mask = 1; mask < nbSousEnsembles; mask++) {
             List<AgentAcheteur> membres = getMembresFromMask(mask, agents);
             int taille = membres.size();
@@ -27,7 +26,6 @@ public class AlgorithmeHybride {
             double val = c.calculerValeur();
             v[mask] = val;
 
-            // On retient la meilleure valeur possible pour chaque taille
             if (val > maxValeurPourTaille[taille]) {
                 maxValeurPourTaille[taille] = val;
             }
@@ -39,13 +37,11 @@ public class AlgorithmeHybride {
         bestMasks.clear();
 
         for (List<Integer> partition : partitionsEntiers) {
-            // Calcul de la borne supérieure (Maximum théorique de cette partition)
             double upperBound = 0;
             for (int taille : partition) {
                 upperBound += maxValeurPourTaille[taille];
             }
 
-            // ÉLAGAGE : Si le max théorique est <= à notre meilleur résultat, on ignore la partition entière !
             if (upperBound <= maxHybrideGlobale) {
                 System.out.println("  [HYBRIDE] Élagage (Pruning) de la partition " + partition +
                         " (Max possible: " + upperBound + " <= Meilleur actuel: " + maxHybrideGlobale + ")");
@@ -83,7 +79,6 @@ public class AlgorithmeHybride {
         for (int subMask = maskRestant; subMask > 0; subMask = (subMask - 1) & maskRestant) {
             if (Integer.bitCount(subMask) == tailleCible) {
 
-                // Rupture de symétrie pour éviter d'explorer [A, B] puis [B, A] quand les tailles sont identiques
                 if (indexTaille > 0 && tailles.get(indexTaille).equals(tailles.get(indexTaille - 1))) {
                     if ((subMask & lowestBit) == 0) continue;
                 }

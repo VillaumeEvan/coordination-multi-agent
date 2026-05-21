@@ -27,7 +27,7 @@ public class Coalition {
     public double calculerValeur() {
         if (membres.isEmpty()) return 0;
 
-        // Chaque membre apporte 2.0% de réduction garantie (au lieu de 20.0)
+        // Chaque membre apporte 2.0% de réduction garantie
         double valeurDeBase = membres.size() * 2.0;
         double bonusSynergie = 0.0;
 

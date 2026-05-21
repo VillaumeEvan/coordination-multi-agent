@@ -18,10 +18,8 @@ public class AlgorithmeIP {
 
         System.out.println("\n  [IP] --- Début de l'exploration par Partitions d'Entiers ---");
 
-        // 1. Génération des partitions d'entiers (ex: 3 -> [3], [2,1], [1,1,1])
         List<List<Integer>> partitionsEntiers = genererPartitionsEntiers(n);
 
-        // 2. Exploration des structures pour chaque partition
         for (List<Integer> partition : partitionsEntiers) {
             System.out.println("  [IP] Évaluation de la structure de tailles : " + partition);
             explorerStructuresPourPartition(agents, partition, new ArrayList<>(), 0);
@@ -55,7 +53,6 @@ public class AlgorithmeIP {
                                                         List<Coalition> structureCourante,
                                                         int indexTaille) {
         if (indexTaille == partitionTailles.size()) {
-            // Évaluation à la volée (pas de DP, donc plus lent sur de grandes instances)
             double valeurStructure = structureCourante.stream().mapToDouble(Coalition::calculerValeur).sum();
             if (valeurStructure > maxValeurGlobale) {
                 maxValeurGlobale = valeurStructure;

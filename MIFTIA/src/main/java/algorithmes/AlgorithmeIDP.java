@@ -14,7 +14,7 @@ public class AlgorithmeIDP {
 
         double[] f = new double[nbSousEnsembles];
         double[] v = new double[nbSousEnsembles];
-        int[] bestSplit = new int[nbSousEnsembles]; // mémorise les découpes optimales
+        int[] bestSplit = new int[nbSousEnsembles];
 
         System.out.println("  [IDP] --- ÉTAPE 1 : Calcul des valeurs brutes v(S) ---");
         for (int mask = 1; mask < nbSousEnsembles; mask++) {
@@ -37,7 +37,7 @@ public class AlgorithmeIDP {
 
                     if (valeurCoupe > f[mask]) {
                         f[mask] = valeurCoupe;
-                        bestSplit[mask] = s1; // mémorise la découpe optimale
+                        bestSplit[mask] = s1;
                     }
                 }
             }
@@ -46,7 +46,6 @@ public class AlgorithmeIDP {
         System.out.println("\n=== RÉSULTAT FINAL IDP ===");
         System.out.println("Valeur maximale générée : " + f[nbSousEnsembles - 1]);
 
-        // Reconstruction de la meilleure partition
         return reconstruirePartition(nbSousEnsembles - 1, agents, bestSplit);
     }
 

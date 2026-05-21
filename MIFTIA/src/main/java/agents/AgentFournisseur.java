@@ -16,7 +16,6 @@ public class AgentFournisseur extends Agent {
     private StrategieFournisseur strategie;
     private double dernierPrixPropose;
 
-    // Liste pour mémoriser les clients réguliers/fidèles
     private List<String> clientsReguliers;
 
     public AgentFournisseur(String id, ContraintesFournisseur contraintes, StrategieFournisseur strategie) {
@@ -25,11 +24,6 @@ public class AgentFournisseur extends Agent {
         this.strategie = strategie;
         this.dernierPrixPropose = 0.0;
         this.clientsReguliers = new ArrayList<>();
-    }
-
-    // Permet d'ajouter un client à la liste de fidélité
-    public void ajouterClientRegulier(String idAcheteur) {
-        this.clientsReguliers.add(idAcheteur);
     }
 
     public void envoyerOffreInitiale(AgentAcheteur acheteur, Service service) {
@@ -63,7 +57,6 @@ public class AgentFournisseur extends Agent {
         String compagnie = msg.getOffre().getService().getCompagnie();
         double prixRecu = msg.getOffre().getPrix();
 
-        // Si la coalition signale un accord définitif, on confirme la vente et on s'arrête
         if (msg.getType() == Message.Type.ACCORD_FINAL) {
             System.out.println(String.format(
                     "[%-18s] VENDU       | %s : Accord conclu à %.2f€ avec %s. La coalition applique sa réduction interne.",
@@ -80,7 +73,6 @@ public class AgentFournisseur extends Agent {
 
         System.out.println(String.format("[%-18s] REÇU        | %s : %.2f€ de %s", id, compagnie, prixRecu, msg.getEmetteur().getIda()));
 
-        // Calcul du prochain prix classique
         double prochainPrix = strategie.calculerProchaineOffre(dernierPrixPropose);
 
         if (estRegulier) {
