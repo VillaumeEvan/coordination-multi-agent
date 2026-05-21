@@ -25,52 +25,52 @@ public class Main {
         PreferencesAcheteur prefsAlice = new PreferencesAcheteur();
         prefsAlice.setCompagniePreferee("Air France");
         prefsAlice.setCompagnieEvitee("Ryanair");
-        acheteurs.add(new AgentAcheteur("Alice", new ContraintesAcheteur(1.2, 6), prefsAlice, new StrategieAcheteur(0.6, 6, 0.15)));
+        acheteurs.add(new AgentAcheteur("Alice", new ContraintesAcheteur(1.05, 6), prefsAlice, new StrategieAcheteur(0.85, 6, 0.04)));
 
         // Bob — préfère Air France, évite EasyJet, budget ×1.3, max 6 tours
         PreferencesAcheteur prefsBob = new PreferencesAcheteur();
         prefsBob.setCompagniePreferee("Air France");
         prefsBob.setCompagnieEvitee("EasyJet");
-        acheteurs.add(new AgentAcheteur("Bob", new ContraintesAcheteur(1.3, 6), prefsBob, new StrategieAcheteur(0.9, 6, 0.15)));
+        acheteurs.add(new AgentAcheteur("Bob", new ContraintesAcheteur(1.10, 6), prefsBob, new StrategieAcheteur(0.90, 6, 0.03)));
 
         // Charlie — préfère Lufthansa, évite Ryanair, budget ×1.5, max 5 tours
         PreferencesAcheteur prefsCharlie = new PreferencesAcheteur();
         prefsCharlie.setCompagniePreferee("Lufthansa");
         prefsCharlie.setCompagnieEvitee("Ryanair");
-        acheteurs.add(new AgentAcheteur("Charlie", new ContraintesAcheteur(1.5, 5), prefsCharlie, new StrategieAcheteur(0.8, 5, 0.25)));
+        acheteurs.add(new AgentAcheteur("Charlie", new ContraintesAcheteur(1.00, 5), prefsCharlie, new StrategieAcheteur(0.80, 5, 0.05)));
 
         return acheteurs;
     }
 
     /** Crée le fournisseur KAYAK (plancher 80 %, départ ×1.5, max 6 tours, baisse 5 %/tour). */
     private static AgentFournisseur creerFournisseur() {
-        return new AgentFournisseur("Fournisseur_KAYAK", new ContraintesFournisseur(0.8), new StrategieFournisseur(1.5, 6, 0.05));
+        return new AgentFournisseur("Fournisseur_KAYAK", new ContraintesFournisseur(0.90), new StrategieFournisseur(1.15, 6, 0.04));
     }
 
     private static void question1() throws InterruptedException {
         System.out.println("\n //  QUESTION 1 — Modélisation et négociation individuelle  //");
 
-        // Service proposé : Paris → New York, Air France, 1 250 €
         Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
-
         List<AgentAcheteur> acheteurs = creerAcheteurs();
-        AgentFournisseur fournisseur = creerFournisseur();
 
-        // Démarrage des threads
-        fournisseur.start();
+        // 1. On démarre uniquement les acheteurs
         for (AgentAcheteur a : acheteurs) a.start();
 
-        // Le fournisseur envoie une offre initiale à chaque acheteur individuellement
+        // 2. On lance les négociations une par une
         for (AgentAcheteur a : acheteurs) {
             System.out.println("\n--- Négociation avec " + a.getIda() + " ---");
+
+            // CRÉATION D'UN NOUVEAU FOURNISSEUR POUR CHAQUE ACHETEUR
+            AgentFournisseur fournisseur = creerFournisseur();
+            fournisseur.start();
+
             fournisseur.envoyerOffreInitiale(a, billet);
-            Thread.sleep(600);
+            Thread.sleep(600); // Laisse le temps à la négociation de se terminer
+
+            fournisseur.interrupt(); // On coupe ce fournisseur spécifique
         }
 
         Thread.sleep(1000);
-
-        // Arrêt propre des threads
-        fournisseur.interrupt();
         for (AgentAcheteur a : acheteurs) a.interrupt();
 
         System.out.println("\n  [FIN Q1] Négociations individuelles terminées.");
@@ -92,27 +92,30 @@ public class Main {
         System.out.println("\n  >> Lancement des négociations de groupe :");
         Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
 
-        AgentFournisseur fournisseur = creerFournisseur();
-        fournisseur.start();
-
         List<AgentCoalition> agentsCoalitions = new ArrayList<>();
         int idx = 1;
         for (Coalition c : coalitions) {
             AgentCoalition ac = new AgentCoalition("Coalition_" + idx++, c);
             agentsCoalitions.add(ac);
-            ac.start();
+            ac.start(); // On démarre l'agent coalition
         }
 
+        // Boucle de négociation
         for (AgentCoalition ac : agentsCoalitions) {
             System.out.println("\n--- Négociation avec " + ac.getIda() +
                     " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+
+            // CRÉATION D'UN NOUVEAU FOURNISSEUR POUR CHAQUE GROUPE
+            AgentFournisseur fournisseur = creerFournisseur();
+            fournisseur.start();
+
             fournisseur.envoyerOffreInitiale(ac, billet);
             Thread.sleep(600);
+
+            fournisseur.interrupt();
         }
 
         Thread.sleep(1000);
-
-        fournisseur.interrupt();
         for (AgentCoalition ac : agentsCoalitions) ac.interrupt();
 
         System.out.println("\n  [FIN Q2A] Négociations de groupe (couplage) terminées.");

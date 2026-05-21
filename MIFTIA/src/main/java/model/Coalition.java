@@ -27,10 +27,10 @@ public class Coalition {
     public double calculerValeur() {
         if (membres.isEmpty()) return 0;
 
-        double valeurDeBase = membres.size() * 20.0; // Chaque membre apporte 20 de valeur brute
+        // Chaque membre apporte 2.0% de réduction garantie (au lieu de 20.0)
+        double valeurDeBase = membres.size() * 2.0;
         double bonusSynergie = 0.0;
 
-        // Synergie : s'ils ont tous la même compagnie préférée, la valeur s'envole
         if (membres.size() > 1) {
             String compRef = membres.get(0).getPreferences().getCompagniePreferee();
             boolean memePreference = true;
@@ -41,7 +41,7 @@ public class Coalition {
                 }
             }
             if (memePreference) {
-                bonusSynergie = membres.size() * 15.0; // Bonus de regroupement
+                bonusSynergie = membres.size() * 2.0;
             }
         }
         return valeurDeBase + bonusSynergie;
