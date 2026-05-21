@@ -23,6 +23,7 @@ public class AgentAcheteur extends Agent {
     // --- Getters nécessaires pour la formation de coalitions ---
     public PreferencesAcheteur getPreferences() { return preferences; }
     public ContraintesAcheteur getContraintes() { return contraintes; }
+    public StrategieAcheteur getStrategie() {return strategie; }
 
     @Override
     protected void traiterMessage(Message msg) {

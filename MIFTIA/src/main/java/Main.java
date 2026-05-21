@@ -1,5 +1,5 @@
 import agents.AgentAcheteur;
-import agents.AgentCoalition; // La classe représentant la coalition en tant qu'agent
+import agents.AgentCoalition;
 import agents.AgentFournisseur;
 import algorithmes.AlgorithmeCouplage;
 import algorithmes.AlgorithmeIDP;
@@ -15,86 +15,163 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
+
+    /** Construit la liste des acheteurs individuels. */
+    private static List<AgentAcheteur> creerAcheteurs() {
+        List<AgentAcheteur> acheteurs = new ArrayList<>();
+
+        PreferencesAcheteur prefsAlice = new PreferencesAcheteur();
+        prefsAlice.setCompagniePreferee("Air France");
+        prefsAlice.setCompagnieEvitee("Ryanair");
+        acheteurs.add(new AgentAcheteur("Alice", new ContraintesAcheteur(1.2, 6), prefsAlice, new StrategieAcheteur(0.6, 6, 0.15)));
+
+        // Bob — préfère Air France, évite EasyJet, budget ×1.3, max 6 tours
+        PreferencesAcheteur prefsBob = new PreferencesAcheteur();
+        prefsBob.setCompagniePreferee("Air France");
+        prefsBob.setCompagnieEvitee("EasyJet");
+        acheteurs.add(new AgentAcheteur("Bob", new ContraintesAcheteur(1.3, 6), prefsBob, new StrategieAcheteur(0.9, 6, 0.15)));
+
+        // Charlie — préfère Lufthansa, évite Ryanair, budget ×1.5, max 5 tours
+        PreferencesAcheteur prefsCharlie = new PreferencesAcheteur();
+        prefsCharlie.setCompagniePreferee("Lufthansa");
+        prefsCharlie.setCompagnieEvitee("Ryanair");
+        acheteurs.add(new AgentAcheteur("Charlie", new ContraintesAcheteur(1.5, 5), prefsCharlie, new StrategieAcheteur(0.8, 5, 0.4)));
+
+        return acheteurs;
+    }
+
+    /** Crée le fournisseur KAYAK (plancher 80 %, départ ×1.5, max 6 tours, baisse 5 %/tour). */
+    private static AgentFournisseur creerFournisseur() {
+        return new AgentFournisseur("Fournisseur_KAYAK", new ContraintesFournisseur(0.8), new StrategieFournisseur(1.5, 6, 0.05));
+    }
+
+    private static void question1() throws InterruptedException {
+        System.out.println("\n //  QUESTION 1 — Modélisation et négociation individuelle  //");
+
+        // Service proposé : Paris → New York, Air France, 1 250 €
+        Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
+
+        List<AgentAcheteur> acheteurs = creerAcheteurs();
+        AgentFournisseur fournisseur = creerFournisseur();
+
+        // Démarrage des threads
+        fournisseur.start();
+        for (AgentAcheteur a : acheteurs) a.start();
+
+        // Le fournisseur envoie une offre initiale à chaque acheteur individuellement
+        for (AgentAcheteur a : acheteurs) {
+            System.out.println("\n--- Négociation avec " + a.getIda() + " ---");
+            fournisseur.envoyerOffreInitiale(a, billet);
+            Thread.sleep(600);
+        }
+
+        Thread.sleep(1000);
+
+        // Arrêt propre des threads
+        fournisseur.interrupt();
+        for (AgentAcheteur a : acheteurs) a.interrupt();
+
+        System.out.println("\n  [FIN Q1] Négociations individuelles terminées.");
+    }
+
+    private static void question2a() throws InterruptedException {
+        System.out.println("\n//  QUESTION 2A — Coalitions compétitives (Algorithme Couplage)  //");
+
+        List<AgentAcheteur> acheteurs = creerAcheteurs();
+
+        System.out.println("  >> Formation des coalitions :");
+        List<Coalition> coalitions = AlgorithmeCouplage.formerGroupesCompatibles(acheteurs);
+
+        System.out.println("\n  >> Résumé des coalitions formées :");
+        for (Coalition c : coalitions) {
+            System.out.println("     Coalition " + c + " — valeur : " + c.calculerValeur());
+        }
+
+        System.out.println("\n  >> Lancement des négociations de groupe :");
+        Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
+
+        AgentFournisseur fournisseur = creerFournisseur();
+        fournisseur.start();
+
+        List<AgentCoalition> agentsCoalitions = new ArrayList<>();
+        int idx = 1;
+        for (Coalition c : coalitions) {
+            AgentCoalition ac = new AgentCoalition("Coalition_" + idx++, c);
+            agentsCoalitions.add(ac);
+            ac.start();
+        }
+
+        for (AgentCoalition ac : agentsCoalitions) {
+            System.out.println("\n--- Négociation avec " + ac.getIda() +
+                    " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+            fournisseur.envoyerOffreInitiale(ac, billet);
+            Thread.sleep(600);
+        }
+
+        Thread.sleep(1000);
+
+        fournisseur.interrupt();
+        for (AgentCoalition ac : agentsCoalitions) ac.interrupt();
+
+        System.out.println("\n  [FIN Q2A] Négociations de groupe (couplage) terminées.");
+    }
+
+    private static void question2b() throws InterruptedException {
+        System.out.println("\n//  QUESTION 2B — Coalitions coopératives optimales (IDP)  //");
+
+        List<AgentAcheteur> acheteurs = creerAcheteurs();
+
+        List<Coalition> meilleuresCoalitions = AlgorithmeIDP.executerIDP(acheteurs);
+
+        System.out.println("\n=== COALITIONS OPTIMALES TROUVÉES PAR IDP ===");
+        for (Coalition c : meilleuresCoalitions) {
+            System.out.println("  * " + c + " (valeur : " + c.calculerValeur() + ")");
+        }
+
+        List<AgentCoalition> agentsCoalitions = new ArrayList<>();
+        int idx = 1;
+        for (Coalition c : meilleuresCoalitions) {
+            AgentCoalition ac = new AgentCoalition("IDP_Coalition_" + idx++, c);
+            agentsCoalitions.add(ac);
+            ac.start();
+        }
+
+        System.out.println("\n=== NÉGOCIATION FINALE AVEC LES COALITIONS OPTIMALES ===");
+
+        AgentFournisseur fournisseur = creerFournisseur();
+        fournisseur.start();
+
+        Service billet = new Service("Paris", "New York", "2023-12-25",
+                "Air France", 1250.0);
+
+        for (AgentCoalition ac : agentsCoalitions) {
+            System.out.println("\n--- Négociation avec " + ac.getIda() +
+                    " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+            fournisseur.envoyerOffreInitiale(ac, billet);
+            Thread.sleep(600);
+        }
+
+        Thread.sleep(1000);
+
+        fournisseur.interrupt();
+        for (AgentCoalition ac : agentsCoalitions) ac.interrupt();
+
+        System.out.println("\n  [FIN Q2B] Négociation finale IDP terminée.");
+    }
+
+
     public static void main(String[] args) {
-
-        List<AgentAcheteur> tousLesAcheteurs = new ArrayList<>();
-
-        // Acheteur 1 : Alice (Aime Air France)
-        ContraintesAcheteur contraintesA = new ContraintesAcheteur(1.2, 6);
-        PreferencesAcheteur prefsA = new PreferencesAcheteur();
-        prefsA.setCompagniePreferee("Air France");
-        prefsA.setCompagnieEvitee("Ryanair");
-        AgentAcheteur alice = new AgentAcheteur("Acheteur_Alice", contraintesA, prefsA, new StrategieAcheteur(0.6, 6, 0.15));
-        tousLesAcheteurs.add(alice);
-
-        // Acheteur 2 : Bob (Aime Air France)
-        PreferencesAcheteur prefsB = new PreferencesAcheteur();
-        prefsB.setCompagniePreferee("Air France");
-        prefsB.setCompagnieEvitee("EasyJet");
-        AgentAcheteur bob = new AgentAcheteur("Acheteur_Bob", new ContraintesAcheteur(1.1, 6), prefsB, new StrategieAcheteur(0.6, 6, 0.15));
-        tousLesAcheteurs.add(bob);
-
-        // Acheteur 3 : Charlie (Aime Lufthansa)
-        PreferencesAcheteur prefsC = new PreferencesAcheteur();
-        prefsC.setCompagniePreferee("Lufthansa");
-        prefsC.setCompagnieEvitee("Ryanair");
-        AgentAcheteur charlie = new AgentAcheteur("Acheteur_Charlie", new ContraintesAcheteur(1.0, 5), prefsC, new StrategieAcheteur(0.5, 5, 0.10));
-        tousLesAcheteurs.add(charlie);
-
-
-        System.out.println("=== ÉTAPE 1 : FORMATION DES COALITIONS (PARTIE 2.A) ===");
-        // On génère la structure de coalitions avant de lancer la simulation de marché
-        List<Coalition> coalitionsCompetitives = AlgorithmeCouplage.formerCouplagesCompetitifs(tousLesAcheteurs);
-
-
-        System.out.println("\n=== ÉTAPE 2 : CRÉATION ET LANCEMENT DES AGENTS COALITIONS ===");
-        List<AgentCoalition> tousLesAgentsCoalitions = new ArrayList<>();
-        int indexCoalition = 1;
-
-        for (Coalition c : coalitionsCompetitives) {
-            System.out.println("Transformation de la coalition " + c + " (Valeur: " + c.calculerValeur() + ") en Agent.");
-
-            // On crée l'agent complet représentant le groupe
-            AgentCoalition agentCo = new AgentCoalition("AgentCoalition_" + indexCoalition, c);
-            tousLesAgentsCoalitions.add(agentCo);
-
-            // On démarre uniquement le thread de la coalition (les individus ne tournent plus en tâche de fond)
-            agentCo.start();
-            indexCoalition++;
-        }
-
-
-        System.out.println("\n=== ÉTAPE 3 : SIMULATION DE LA NÉGOCIATION DE GROUPE ===");
-
-        Service billetAvion1 = new Service("Paris", "New York", "2023-12-25", "Ryanair", 850.0);
-        Service billetAvion2 = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
-
-        ContraintesFournisseur contraintesF = new ContraintesFournisseur(0.8);
-        StrategieFournisseur strategieF = new StrategieFournisseur(1.5, 6, 0.05);
-        AgentFournisseur kayakAgent = new AgentFournisseur("Fournisseur_KAYAK", contraintesF, strategieF);
-
-        // Démarrage du thread du vendeur
-        kayakAgent.start();
-
-        // Le fournisseur envoie désormais ses offres initiales aux coalitions
-        // Grâce au polymorphisme (AgentCoalition héritant d'AgentAcheteur), envoyerOffreInitiale reste compatible
-        for (AgentCoalition agentCo : tousLesAgentsCoalitions) {
-            // Exemple : On propose le vol Air France aux groupes formés
-            kayakAgent.envoyerOffreInitiale(agentCo, billetAvion2);
-        }
-
         try {
-            Thread.sleep(2000);
+            question1();
+            question2a();
+            question2b();
+
+            System.out.println("\n//  FIN DE LA SIMULATION  //");
+
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            Thread.currentThread().interrupt();
+            System.err.println("Simulation interrompue : " + e.getMessage());
         }
-
-        System.out.println("--- FIN DE LA SIMULATION ---");
-
-
-        System.out.println("\n=== ÉTAPE COMPLÉMENTAIRE : ANALYSE DES REGROUPEMENTS GLOBAUX (IDP) ===");
-        // L'algorithme IDP peut toujours être lancé ici pour comparer la structure globale idéale
-        AlgorithmeIDP.executerIDP(tousLesAcheteurs);
 
         System.exit(0);
     }

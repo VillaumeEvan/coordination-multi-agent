@@ -1,8 +1,7 @@
 package agents;
 
-import model.Coalition;
-import model.ContraintesAcheteur;
-import model.PreferencesAcheteur;
+import communication.Message;
+import model.*;
 import negociation.StrategieAcheteur;
 
 import java.util.stream.Collectors;
@@ -25,16 +24,20 @@ public class AgentCoalition extends AgentAcheteur {
     }
 
     private static ContraintesAcheteur fusionnerContraintes(Coalition c) {
-        double ratioMoyen = c.getMembres().stream()
+
+        double ratioMax = c.getMembres().stream()
                 .mapToDouble(a -> a.getContraintes().getRatioBudgetMax())
-                .average().orElse(1.0);
+                .max()
+                .orElse(1.0);
 
         int nbNegoMin = c.getMembres().stream()
                 .mapToInt(a -> a.getContraintes().getnbNegociation())
-                .min().orElse(5);
+                .min()
+                .orElse(5);
 
-        return new ContraintesAcheteur(ratioMoyen, nbNegoMin);
+        return new ContraintesAcheteur(ratioMax, nbNegoMin);
     }
+
 
     private static PreferencesAcheteur fusionnerPreferences(Coalition c) {
         PreferencesAcheteur prefCommune = new PreferencesAcheteur();
@@ -50,6 +53,57 @@ public class AgentCoalition extends AgentAcheteur {
     }
 
     private static StrategieAcheteur fusionnerStrategie(Coalition c) {
-        return new StrategieAcheteur(0.5, 5, 0.10);
+        double ratioDepartMax = c.getMembres().stream()
+                .mapToDouble(a -> a.getStrategie().getRatioDepart())
+                .max()
+                .orElse(0.5);
+
+        int maxSoumissions = c.getMembres().stream()
+                .mapToInt(a -> a.getStrategie().getMaxSoumissions())
+                .max()
+                .orElse(5);
+
+        double tauxCroissanceMin = c.getMembres().stream()
+                .mapToDouble(a -> a.getStrategie().getTauxCroissanceMax())
+                .min()
+                .orElse(0.10);
+
+        return new StrategieAcheteur(ratioDepartMax, maxSoumissions, tauxCroissanceMin);
     }
+
+
+
+
+    @Override
+    protected void traiterMessage(Message msg) {
+
+        double prixRecu = msg.getOffre().getPrix();
+        double valeur = coalition.calculerValeur() / 100.0;
+        double prixReduit = prixRecu * (1.0 - valeur);
+
+        double prixBillet = msg.getOffre().getService().getPrix();
+        double budgetMax = prixBillet * getContraintes().getRatioBudgetMax();
+
+        boolean accepte = prixRecu <= budgetMax;
+
+        if (accepte) {
+            System.out.println(String.format(
+                    "[%-18s] ACCEPTE     | %s : Prix négocié %.2f€ -> Réduction %d%% -> Prix final %.2f€",
+                    id,
+                    msg.getOffre().getService().getCompagnie(),
+                    prixRecu,
+                    (int)(valeur * 100),
+                    prixReduit
+            ));
+
+            Offre offreFinale = new Offre(prixReduit, msg.getOffre().getService(), this.id);
+            Message reponse = new Message(this, offreFinale);
+            msg.getEmetteur().recevoirMessage(reponse);
+            return;
+        }
+
+        super.traiterMessage(msg);
+    }
+
+
 }
