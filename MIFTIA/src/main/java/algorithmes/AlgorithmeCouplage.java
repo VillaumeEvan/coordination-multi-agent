@@ -33,7 +33,7 @@ public class AlgorithmeCouplage {
                         " (Préférence : " + prefA2 + ") ... ");
 
                 if (prefA1.equals(prefA2)) {
-                    System.out.println("COMPATIBLE → ajouté au groupe !");
+                    System.out.println("COMPATIBLE -> ajouté au groupe !");
                     c.ajouterMembre(a2);
                     it.remove();
                 } else {

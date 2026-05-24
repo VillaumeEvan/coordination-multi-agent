@@ -199,17 +199,22 @@ public class Main {
     }
 
     private static void question2bHybride() throws InterruptedException {
-        System.out.println("\n=====  QUESTION 2B Hybride — Combiné Hybride le plus performant  =====");
 
+        System.out.println("\n=====  QUESTION 2B Hybride — Coalition Structure Generation Hybride (IP + IDP)  =====");
+
+        // 1. Création des acheteurs
         List<AgentAcheteur> acheteurs = creerAcheteurs();
 
+        // 2. Exécution de l’algorithme Hybride (IP + IDP + Bornage façon BOSS)
         List<Coalition> meilleuresCoalitions = AlgorithmeHybride.executerHybride(acheteurs);
 
+        // 3. Affichage des coalitions optimales
         System.out.println("\n----- COALITIONS OPTIMALES TROUVÉES PAR L'ALGORITHME HYBRIDE -----");
         for (Coalition c : meilleuresCoalitions) {
             System.out.println("  * " + c + " (valeur : " + c.calculerValeur() + ")");
         }
 
+        // 4. Transformation des coalitions en agents
         List<AgentCoalition> agentsCoalitions = new ArrayList<>();
         int idx = 1;
         for (Coalition c : meilleuresCoalitions) {
@@ -218,6 +223,7 @@ public class Main {
             ac.start();
         }
 
+        // 5. Lancement de la négociation finale
         System.out.println("\n----- NÉGOCIATION FINALE AVEC LES COALITIONS HYBRIDES -----");
 
         AgentFournisseur fournisseur = creerFournisseur();
@@ -226,11 +232,14 @@ public class Main {
         Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
 
         for (AgentCoalition ac : agentsCoalitions) {
-            System.out.println("\n--- Négociation avec " + ac.getIda() + " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+            System.out.println("\n--- Négociation avec " + ac.getIda() +
+                    " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+
             fournisseur.envoyerOffreInitiale(ac, billet);
             Thread.sleep(600);
         }
 
+        // 6. Fin propre des threads
         Thread.sleep(1000);
 
         fournisseur.interrupt();
@@ -238,6 +247,7 @@ public class Main {
 
         System.out.println("\n=====  [FIN Q2B Hybride] Négociation finale Hybride terminée.  =====");
     }
+
 
     public static void separateur() {
         System.out.println("\n==============================================================================");
