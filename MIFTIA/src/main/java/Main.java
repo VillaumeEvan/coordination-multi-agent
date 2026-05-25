@@ -138,20 +138,21 @@ public class Main {
 
         System.out.println("\n----- NÉGOCIATION FINALE AVEC LES COALITIONS OPTIMALES (IDP) -----");
 
-        AgentFournisseur fournisseur = creerFournisseur();
-        fournisseur.start();
+
 
         Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
 
         for (AgentCoalition ac : agentsCoalitions) {
             System.out.println("\n--- Négociation avec " + ac.getIda() + " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+            AgentFournisseur fournisseur = creerFournisseur();
+            fournisseur.start();
             fournisseur.envoyerOffreInitiale(ac, billet);
             Thread.sleep(600);
+            fournisseur.interrupt();
         }
 
         Thread.sleep(1000);
 
-        fournisseur.interrupt();
         for (AgentCoalition ac : agentsCoalitions) ac.interrupt();
 
         System.out.println("\n=====  [FIN Q2B IDP] Négociation finale IDP terminée.  =====");
@@ -179,20 +180,22 @@ public class Main {
 
         System.out.println("\n----- NÉGOCIATION FINALE AVEC LES COALITIONS OPTIMALES (IP) -----");
 
-        AgentFournisseur fournisseur = creerFournisseur();
-        fournisseur.start();
 
         Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
 
         for (AgentCoalition ac : agentsCoalitions) {
             System.out.println("\n--- Négociation avec " + ac.getIda() + " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+            AgentFournisseur fournisseur = creerFournisseur();
+            fournisseur.start();
+
             fournisseur.envoyerOffreInitiale(ac, billet);
             Thread.sleep(600);
+            fournisseur.interrupt();
+
         }
 
         Thread.sleep(1000);
 
-        fournisseur.interrupt();
         for (AgentCoalition ac : agentsCoalitions) ac.interrupt();
 
         System.out.println("\n=====  [FIN Q2B IP] Négociation finale IP terminée.  =====");
@@ -226,23 +229,24 @@ public class Main {
         // 5. Lancement de la négociation finale
         System.out.println("\n----- NÉGOCIATION FINALE AVEC LES COALITIONS HYBRIDES -----");
 
-        AgentFournisseur fournisseur = creerFournisseur();
-        fournisseur.start();
+
 
         Service billet = new Service("Paris", "New York", "2023-12-25", "Air France", 1250.0);
 
         for (AgentCoalition ac : agentsCoalitions) {
             System.out.println("\n--- Négociation avec " + ac.getIda() +
                     " (" + ac.getCoalition().getMembres().size() + " membres) ---");
+            AgentFournisseur fournisseur = creerFournisseur();
+            fournisseur.start();
 
             fournisseur.envoyerOffreInitiale(ac, billet);
             Thread.sleep(600);
+            fournisseur.interrupt();
+
         }
 
         // 6. Fin propre des threads
         Thread.sleep(1000);
-
-        fournisseur.interrupt();
         for (AgentCoalition ac : agentsCoalitions) ac.interrupt();
 
         System.out.println("\n=====  [FIN Q2B Hybride] Négociation finale Hybride terminée.  =====");
