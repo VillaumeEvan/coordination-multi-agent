@@ -26,20 +26,25 @@ public class AgentFournisseur extends Agent {
         this.clientsReguliers = new ArrayList<>();
     }
 
+    public void ajouterClientRegulier(String idAcheteur) {
+        this.clientsReguliers.add(idAcheteur);
+    }
+
     public void envoyerOffreInitiale(AgentAcheteur acheteur, Service service) {
         double reductionGroupe = 0.0;
 
+        // réduction de groupe
         if(acheteur instanceof AgentCoalition){
             int taille = ((AgentCoalition) acheteur).getCoalition().getMembres().size();
             reductionGroupe = 0.05 * taille;
             System.out.println("  -> [INFO] Achat groupé détecté (" + taille + " personnes) !");
         }
-        this.dernierPrixPropose = service.getPrix() * (strategie.getRatioDepart() - reductionGroupe);
 
+        // vérification de la fidélité
         boolean estRegulier = clientsReguliers.contains(acheteur.getIda());
-
         double bonusFideliteDepart = estRegulier ? 0.05 : 0.0;
-        this.dernierPrixPropose = service.getPrix() * (strategie.getRatioDepart() - bonusFideliteDepart);
+
+        this.dernierPrixPropose = service.getPrix() * (strategie.getRatioDepart() - reductionGroupe - bonusFideliteDepart);
 
         strategie.incrementerSoumissions();
 
@@ -84,7 +89,9 @@ public class AgentFournisseur extends Agent {
         }
 
         if (prixRecu >= prochainPrix) {
-            System.out.println(String.format("[%-18s] ACCEPTE     | %s : Vendu à %.2f€ à %s ! (Effort fidélité payant)", id, compagnie, prixRecu, msg.getEmetteur().getIda()));
+            String tagAcceptation = estRegulier ? " ! (Effort fidélité payant)" : " !";
+            System.out.println(String.format("[%-18s] ACCEPTE     | %s : Vendu à %.2f€ à %s%s",
+                    id, compagnie, prixRecu, msg.getEmetteur().getIda(), tagAcceptation));
             return;
         }
 

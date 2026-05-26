@@ -42,9 +42,11 @@ public class Main {
         return acheteurs;
     }
 
-    /** Crée le fournisseur KAYAK (plancher 80 %, départ ×1.5, max 6 tours, baisse 5 %/tour). */
+    /** Crée le fournisseur KAYAK (plancher 90 %, départ ×1.15, max 6 tours, baisse 4 %/tour). */
     private static AgentFournisseur creerFournisseur() {
-        return new AgentFournisseur("Fournisseur_KAYAK", new ContraintesFournisseur(0.90), new StrategieFournisseur(1.15, 6, 0.04));
+        AgentFournisseur fournisseur = new AgentFournisseur("Fournisseur_KAYAK", new ContraintesFournisseur(0.90), new StrategieFournisseur(1.15, 6, 0.04));
+        fournisseur.ajouterClientRegulier("Charlie");
+        return fournisseur;
     }
 
     private static void question1() throws InterruptedException {
